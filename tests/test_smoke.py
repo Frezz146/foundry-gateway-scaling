@@ -1,8 +1,9 @@
+import pytest
 from fakes import record
 
 from loadgen.client import Response
 from loadgen.metrics import summarize
-from loadgen.smoke import calibrate_profile, rehearsal_problems
+from loadgen.smoke import calibrate_profile, check_routing_threshold, rehearsal_problems
 
 
 def summary(goodput_tpm=150_000, **overrides):
@@ -42,3 +43,20 @@ def test_calibration_accepts_the_measured_size_when_the_target_is_too_small():
 
     chars, tokens = calibrate_profile("small", 1_000, 400, send)
     assert chars == 0 and tokens > 1_050
+
+
+def test_calibration_converges_for_the_token_density_of_the_filler():
+    # Measured on the live service: 541 tokens of instructions and tools, about 2.55 characters per token.
+    def send(body):
+        tokens = 541 + round(len(body["messages"][1]["content"]) / 2.55)
+        return Response(200, {}, {"prompt_tokens": tokens})
+
+    for profile, target in (("small", 1_000), ("normal", 5_000), ("large", 30_000)):
+        _, tokens = calibrate_profile(profile, target, 18_000, send)
+        assert abs(tokens - target) <= target * 0.05
+
+
+def test_calibrated_sizes_must_stay_on_their_side_of_the_routing_threshold():
+    check_routing_threshold({"small": 1_200, "normal": 11_400, "large": 75_000})
+    with pytest.raises(RuntimeError):
+        check_routing_threshold({"small": 1_200, "normal": 11_400, "large": 50_000})

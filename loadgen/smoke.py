@@ -9,13 +9,13 @@ from pathlib import Path
 
 from loadgen.client import Response, wait_seconds
 from loadgen.metrics import MAX_SEND_LAG_S, Summary, summarize
-from loadgen.payload import TARGET_TOKENS, adjust_chars, build_body
+from loadgen.payload import SIZE_THRESHOLD_CHARS, TARGET_TOKENS, adjust_chars, build_body
 from loadgen.report import render_markdown
 from loadgen.run import PAUSE_S, RUNS, SEED, execute_all, execute_run, gateway_sender
 from loadgen.schedule import build_schedule
 
 TOLERANCE = 0.05
-START_CHARS = {"small": 1_000, "normal": 18_000, "large": 117_000}
+START_CHARS = {"small": 1_200, "normal": 11_400, "large": 75_000}
 ROLE_WAIT_S = 600
 
 
@@ -44,6 +44,15 @@ def calibrate_profile(
             return chars, tokens
         chars = adjust_chars(chars, tokens, target)
     raise RuntimeError(f"{profile}: {tokens} tokens after {attempts} attempts, wanted {target}")
+
+
+def check_routing_threshold(chars: dict[str, int]) -> None:
+    """The size policy of the gateway only works if the large profile alone is above its threshold."""
+    for profile, length in chars.items():
+        body = build_body(profile, RUNS["S5b"].model, "check", 0, {profile: length})
+        sent = len(json.dumps(body))
+        if (sent > SIZE_THRESHOLD_CHARS) != (profile == "large"):
+            raise RuntimeError(f"{profile}: {sent} characters are on the wrong side of the routing threshold")
 
 
 def rehearsal_problems(alone: Summary, together: dict[str, Summary]) -> list[str]:
@@ -90,6 +99,7 @@ def calibrate(out: Path) -> None:
     for profile, target in TARGET_TOKENS.items():
         chars[profile], measured[profile] = calibrate_profile(profile, target, START_CHARS[profile], send)
         print(f"{profile}: {measured[profile]} tokens with {chars[profile]} filler characters")
+    check_routing_threshold(chars)
     out.write_text(json.dumps({"filler_chars": chars, "measured_tokens": measured}, indent=2))
 
 

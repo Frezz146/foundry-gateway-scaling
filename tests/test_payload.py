@@ -37,7 +37,7 @@ def test_filler_has_the_requested_length_and_is_deterministic():
 
 
 def test_adjust_chars_moves_towards_target_and_never_below_zero():
-    assert adjust_chars(4_000, measured_tokens=1_250, target_tokens=1_000) == 3_000
+    assert adjust_chars(4_000, measured_tokens=1_250, target_tokens=1_000) == 3_375
     assert adjust_chars(100, measured_tokens=2_000, target_tokens=1_000) == 0
 
 

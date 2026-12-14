@@ -9,7 +9,8 @@ TARGET_TOKENS = {"small": 1_000, "normal": 5_000, "large": 30_000}
 # The gateway routes on the request length in characters, between the normal and the large profile.
 SIZE_THRESHOLD_CHARS = 60_000
 MAX_COMPLETION_TOKENS = 200
-CHARS_PER_TOKEN = 4
+# Measured on gpt-6-luna for the generated order history.
+CHARS_PER_TOKEN = 2.5
 
 _ITEMS = ["desk lamp", "office chair", "monitor arm", "water bottle", "backpack", "keyboard", "headset"]
 _STATES = ["delivered", "in transit", "returned", "packed"]
@@ -50,4 +51,4 @@ def build_body(profile: str, model: str, run_id: str, seq: int, filler_chars: di
 
 def adjust_chars(filler_chars: int, measured_tokens: int, target_tokens: int) -> int:
     """Move the filler length towards the token target."""
-    return max(0, filler_chars + (target_tokens - measured_tokens) * CHARS_PER_TOKEN)
+    return max(0, filler_chars + round((target_tokens - measured_tokens) * CHARS_PER_TOKEN))
