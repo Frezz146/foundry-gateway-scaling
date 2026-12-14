@@ -34,6 +34,7 @@ def build_body(profile: str, model: str, run_id: str, seq: int, filler_chars: di
     return {
         "model": model,
         "max_completion_tokens": MAX_COMPLETION_TOKENS,
+        "reasoning_effort": "none",  # required for function tools in chat completions
         "messages": [
             # The unique start keeps prompt caching from shortening later requests.
             {"role": "system", "content": f"Request {run_id}-{seq}.\n{INSTRUCTIONS}"},
