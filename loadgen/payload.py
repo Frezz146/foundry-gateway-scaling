@@ -1,5 +1,6 @@
 """Chat completion requests in three sizes with synthetic content."""
 
+import functools
 import random
 
 from loadgen.content import INSTRUCTIONS, TOOLS
@@ -14,6 +15,7 @@ _ITEMS = ["desk lamp", "office chair", "monitor arm", "water bottle", "backpack"
 _STATES = ["delivered", "in transit", "returned", "packed"]
 
 
+@functools.lru_cache(maxsize=32)
 def filler(chars: int) -> str:
     """Return exactly `chars` characters of invented order history, always the same text."""
     rng = random.Random("filler")

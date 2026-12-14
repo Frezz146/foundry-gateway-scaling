@@ -1,6 +1,8 @@
+import http.client
+
 from fakes import ARRIVAL, BODY, FakeClock, FakeSend
 
-from loadgen.client import EXPIRED, run_request, wait_seconds
+from loadgen.client import EXPIRED, NETWORK_ERROR, http_sender, run_request, wait_seconds
 
 
 def run(send, retry=False, clock=None):
@@ -55,3 +57,12 @@ def test_network_error_is_not_throttling():
 def test_missing_usage_counts_as_zero_tokens():
     record = run(FakeSend([200], usage=None))
     assert record.prompt_tokens + record.completion_tokens == 0
+
+
+def test_http_sender_turns_a_broken_reply_into_a_network_error(monkeypatch):
+    def broken(*args, **kwargs):
+        raise http.client.IncompleteRead(b"")
+
+    monkeypatch.setattr("urllib.request.urlopen", broken)
+    send = http_sender("https://gateway.invalid/one/chat/completions", "secret")
+    assert send(BODY).status == NETWORK_ERROR

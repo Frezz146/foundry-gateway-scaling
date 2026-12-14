@@ -1,5 +1,6 @@
 """Send one request, optionally waiting and retrying on 429, and record what happened."""
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -115,5 +116,8 @@ def http_sender(url: str, key: str) -> Callable[[dict], Response]:
         except urllib.error.HTTPError as error:
             headers = {name.lower(): value for name, value in error.headers.items()}
             return Response(error.code, headers, None, error.read(500).decode(errors="replace"))
+        except (http.client.HTTPException, ValueError) as error:
+            # A cut off or garbled reply must not end a ten minute run.
+            return Response(NETWORK_ERROR, {}, None, type(error).__name__)
 
     return send
