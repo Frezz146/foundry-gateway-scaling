@@ -42,4 +42,5 @@ docker build -f Dockerfile.test -t foundry-gateway-scaling-test . && docker run 
 ## Results
 
 `results/summary.md` holds the tables and the verdicts on the hypotheses stated before the run.
+`results/findings.md` adds what the raw data shows beyond those tables.
 `results/raw/` holds one row per request, without URLs, keys or resource names.
