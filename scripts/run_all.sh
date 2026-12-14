@@ -5,13 +5,13 @@ cd "$(dirname "$0")/.."
 
 RG=contoso-sc-rg-gwscale-dev
 LOCATION=swedencentral
-SUBSCRIPTION="my-subscription"
 export PYTHONUNBUFFERED=1
 # Finished runs are skipped, so old results would mean new resources and no new measurement.
 if [[ -f results/env.md ]]; then
   echo "results/ holds a finished measurement. Move it away to measure again: mv results results-old" >&2
   exit 1
 fi
+: "${SUBSCRIPTION:?set SUBSCRIPTION to the name of your Azure subscription}"
 mkdir -p results/raw
 
 journal() { printf -- '- %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a results/journal.md; }

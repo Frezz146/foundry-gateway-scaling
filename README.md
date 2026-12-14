@@ -6,6 +6,9 @@ an Azure API Management gateway, a second quota pool and routing by request size
 All content is synthetic. The requests reuse the instructions and tools of the refund agent from
 [foundry-gpt62-agent-eval](https://github.com/Frezz146/foundry-gpt62-agent-eval).
 
+This is the code to the post "More Backends, Same Quota" on [blog.frezz-tech.de](https://blog.frezz-tech.de).
+Its code snippets are explained in [docs/post-snippets.md](docs/post-snippets.md).
+
 ## Scenarios
 
 | Run | Setup | Client | Load |
@@ -22,19 +25,27 @@ minutes of a run are not counted.
 
 ## Run
 
-Needs an Azure subscription, the Azure CLI, `uv` and macOS (`caffeinate`). The script creates resources that
-cost money (about 9 USD for one pass, mostly tokens).
+You need:
+
+- an Azure subscription, the Azure CLI (signed in), `uv` and macOS (`caffeinate`)
+- free quota for GPT-6 Luna in Sweden Central: 900,000 TPM Global Standard and 450,000 TPM Data Zone Standard
+
+The script creates resources that cost money: less than 5 USD for one pass at list prices, mostly tokens
+(estimate).
 
 ```bash
-scripts/run_all.sh
+SUBSCRIPTION="<your subscription name>" scripts/run_all.sh
+```
+
+```bash
 scripts/teardown.sh contoso-sc-rg-gwscale-dev
 ```
 
 The repository already holds the results of one measurement. Move `results/` away before you measure again.
 An interrupted run can simply be started again.
 
-The subscription name and resource names at the top of the scripts are specific to the author's lab.
-Change them before running it elsewhere.
+The resource names are examples with a `contoso` prefix. Change them in `scripts/`, `infra/main.bicep` and
+`loadgen/backends.py` if your naming differs.
 
 ## Tests
 
