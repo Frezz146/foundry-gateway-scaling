@@ -1,5 +1,9 @@
 # Rehearsal
 
+> A short trial before the measurement. Its goodput was still counted by planned time instead of completion
+> time. That overstates the queue run (S2), so the V2 verdict below is wrong. The valid numbers are in
+> [summary.md](summary.md).
+
 S1 alone: goodput 153,609 TPM, 429 25.8%
 S1 parallel: goodput 156,789 TPM
 Problems: none
