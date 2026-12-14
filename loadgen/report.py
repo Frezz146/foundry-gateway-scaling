@@ -33,22 +33,30 @@ def _backend_lines(backends: list[dict]) -> list[str]:
 def render_markdown(
     repetitions: dict[int, dict[str, list]], backends: list[dict], duration_s: float = 600
 ) -> str:
-    lines = ["# Results", ""]
+    lines = [
+        "# Results",
+        "",
+        "Success, 429 and latency refer to requests scheduled inside the measured window. Goodput counts the",
+        "tokens of requests that finished inside it. 'Late' are successful requests answered after the load",
+        "had stopped.",
+        "",
+    ]
     for number, runs in sorted(repetitions.items()):
         summaries = {name: summarize(runs[name], duration_s=duration_s) for name in RUN_ORDER if name in runs}
         lines += [
             f"## Repetition {number}",
             "",
             "| Run | Requests | Success | 429 | Expired | Errors | Goodput TPM "
-            "| p50 s | p95 s | Send lag p95 s "
+            "| p50 s | p95 s | Late | Send lag p95 s "
             "| Valid | Cached tokens |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|",
         ]
         for name, s in summaries.items():
             lines.append(
                 f"| {name} | {s.requests} | {s.success_rate:.1%} | {s.throttled_rate:.1%} | "
                 f"{s.expired_rate:.1%} | {s.error_rate:.1%} | {s.goodput_tpm:,.0f} | {_seconds(s.p50_s)} | "
-                f"{_seconds(s.p95_s)} | {s.send_lag_p95_s:.2f} | {'yes' if s.valid else 'NO'} | "
+                f"{_seconds(s.p95_s)} | {s.late_successes} | {s.send_lag_p95_s:.2f} | "
+                f"{'yes' if s.valid else 'NO'} | "
                 f"{s.cached_tokens} |"
             )
         lines += [

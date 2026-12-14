@@ -23,6 +23,7 @@ class Summary:
     expired_rate: float
     error_rate: float
     goodput_tpm: float
+    late_successes: int
     p50_s: float | None
     p95_s: float | None
     send_lag_p95_s: float
@@ -52,6 +53,12 @@ def _latencies(records: list[Record]) -> list[float]:
 
 
 def summarize(records: list[Record], warmup_s: float = 120, duration_s: float = 600) -> Summary:
+    """Success and latency refer to requests scheduled in the window, goodput to tokens finished in it.
+
+    A queue answers many requests only after the load has stopped. Counting those tokens by their
+    scheduled time would report more throughput than the deployment ever delivered.
+    """
+    finished = [r for r in records if r.status == 200 and warmup_s <= r.finished_s < duration_s]
     measured = [r for r in records if warmup_s <= r.scheduled_s < duration_s]
     total = len(measured) or 1
     ok = [r for r in measured if r.status == 200]
@@ -71,7 +78,9 @@ def summarize(records: list[Record], warmup_s: float = 120, duration_s: float = 
         throttled_rate=len(throttled) / total,
         expired_rate=expired / total,
         error_rate=(len(measured) - len(ok) - len(throttled) - expired) / total,
-        goodput_tpm=sum(r.prompt_tokens + r.completion_tokens for r in ok) / ((duration_s - warmup_s) / 60),
+        goodput_tpm=sum(r.prompt_tokens + r.completion_tokens for r in finished)
+        / ((duration_s - warmup_s) / 60),
+        late_successes=sum(r.finished_s >= duration_s for r in ok),
         p50_s=percentile(_latencies(measured), 0.5),
         p95_s=percentile(_latencies(measured), 0.95),
         send_lag_p95_s=lag,
@@ -121,7 +130,7 @@ def verdicts(summaries: dict[str, Summary]) -> list[Verdict]:
             Verdict(
                 "V2",
                 0.9 <= ratio <= 1.1 and slower,
-                f"goodput S2/S1 {ratio:.2f}, p95 {s1.p95_s} s to {s2.p95_s} s",
+                f"goodput S2/S1 {ratio:.2f}, p95 {s1.p95_s or 0:.1f} s to {s2.p95_s or 0:.1f} s",
             )
         )
     if s1 and (s3 := summaries.get("S3")):

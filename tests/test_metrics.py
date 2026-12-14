@@ -88,3 +88,12 @@ def test_v5_needs_protected_small_requests_without_extra_goodput():
 
 def test_only_verdicts_with_all_runs_present_are_returned():
     assert holds({"S3": summary()}) == {}
+
+
+def test_goodput_counts_only_tokens_finished_inside_the_window():
+    inside = record(scheduled_s=200, finished_s=201)
+    drained = record(scheduled_s=590, finished_s=700)
+    queued_from_warm_up = record(scheduled_s=100, finished_s=130)
+    summary = summarize([inside, drained, queued_from_warm_up])
+    assert summary.goodput_tpm == 2 * 1_000 / 8
+    assert summary.late_successes == 1
