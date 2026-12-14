@@ -1,0 +1,19 @@
+[project]
+name = "foundry-gateway-scaling"
+version = "0.1.0"
+description = "Load test: what queueing, an API Management gateway and a second quota pool do for one model in Microsoft Foundry"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6"]
