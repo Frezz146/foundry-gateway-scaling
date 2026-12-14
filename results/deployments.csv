@@ -1,0 +1,11 @@
+account,deployment,sku,capacity,rate_limits
+x,load-s1,GlobalStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+x,load-s2,GlobalStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+x,load-s3,GlobalStandard,75,request 75.0 per 60.0s; token 75000.0 per 60.0s
+x,load-s4,GlobalStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+x,load-s5a,GlobalStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+x,load-s5b,GlobalStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+y,load-s3,GlobalStandard,75,request 75.0 per 60.0s; token 75000.0 per 60.0s
+y,load-s4,DataZoneStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+y,load-s5a,DataZoneStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s
+y,load-s5b,DataZoneStandard,150,request 150.0 per 60.0s; token 150000.0 per 60.0s

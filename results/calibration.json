@@ -1,0 +1,12 @@
+{
+  "filler_chars": {
+    "small": 1200,
+    "normal": 11400,
+    "large": 75000
+  },
+  "measured_tokens": {
+    "small": 1012,
+    "normal": 5004,
+    "large": 29947
+  }
+}

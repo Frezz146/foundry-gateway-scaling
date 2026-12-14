@@ -1,0 +1,40 @@
+{
+  "sent": 12,
+  "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429,
+    429,
+    429,
+    429,
+    429
+  ],
+  "retry_after_ms": [
+    "11578",
+    "11616",
+    "11617",
+    "11577",
+    "11580",
+    "11584"
+  ],
+  "example_headers": {
+    "retry-after": "12",
+    "retry-after-ms": "11578",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ratelimit-key": "load-s1",
+    "x-ratelimit-limit-requests": "150",
+    "x-ratelimit-limit-tokens": "150000",
+    "x-ratelimit-remaining-requests": "144",
+    "x-ratelimit-remaining-tokens": "-28947",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-reset-requests": "2",
+    "x-ratelimit-reset-tokens": "71"
+  },
+  "example_body": "{\n  \"error\": {\n    \"message\": \"Your requests to gpt-6-luna for load-s1 in swedencentral have exceeded token rate limit.\",\n    \"type\": \"too_many_requests\",\n    \"param\": null,\n    \"code\": \"rate_limit_exceeded\"\n  }\n}"
+}
