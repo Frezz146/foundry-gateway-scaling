@@ -23,3 +23,9 @@ def test_bar_chart_draws_one_bar_per_value():
     svg = bar_chart("Goodput", ["S1", "S3"], {"run 1": [150, 160], "run 2": [151, 161]})
     assert svg.startswith("<svg") and svg.count('class="bar"') == 4
     assert "Goodput" in svg
+
+
+def test_goodput_uses_the_length_of_the_run():
+    rows = [record(scheduled_s=200, prompt_tokens=2_700, completion_tokens=300)]
+    text = render_markdown({0: {"S1": rows}}, backends=[], duration_s=300)
+    assert "| 1,000 |" in text

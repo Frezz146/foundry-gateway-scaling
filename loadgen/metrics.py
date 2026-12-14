@@ -111,7 +111,7 @@ def verdicts(summaries: dict[str, Summary]) -> list[Verdict]:
                 "V1",
                 135_000 <= s1.goodput_tpm <= 165_000 and left == 1.0,
                 f"S1 goodput {s1.goodput_tpm:,.0f} TPM, share of 429 with requests left: "
-                f"{'no 429' if left is None else f'{left:.0%}'}",
+                f"{'no 429 with that header' if left is None else f'{left:.0%}'}",
             )
         )
     if s1 and (s2 := summaries.get("S2")):

@@ -44,13 +44,13 @@ def wait_seconds(headers: dict[str, str], attempt: int) -> float:
     """Follow retry-after-ms if the service sends it, otherwise back off exponentially."""
     value = headers.get("retry-after-ms")
     if value:
-        return int(value) / 1000
+        return float(value) / 1000
     return min(2**attempt, 30)
 
 
 def _number(headers: dict[str, str], name: str) -> int | None:
     value = headers.get(name)
-    return int(value) if value not in (None, "") else None
+    return int(float(value)) if value not in (None, "") else None
 
 
 def run_request(

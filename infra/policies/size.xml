@@ -1,0 +1,23 @@
+<policies>
+  <inbound>
+    <base />
+    <choose>
+      <when condition="@(context.Request.Body.As<string>(preserveContent: true).Length > 60000)">
+        <set-backend-service backend-id="acc-y" />
+      </when>
+      <otherwise>
+        <set-backend-service backend-id="acc-x" />
+      </otherwise>
+    </choose>
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+  </inbound>
+  <backend>
+    <forward-request timeout="120" />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

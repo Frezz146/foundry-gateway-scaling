@@ -113,7 +113,7 @@ def rehearse(out: Path) -> None:
         f"S1 parallel: goodput {together['S1'].goodput_tpm:,.0f} TPM",
         f"Problems: {problems or 'none'}",
         "",
-        render_markdown({0: runs}, backends=[]),
+        render_markdown({0: runs}, backends=[], duration_s=300),
     ]
     out.write_text("\n".join(lines))
     print("\n".join(lines[2:5]))

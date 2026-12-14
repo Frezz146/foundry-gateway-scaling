@@ -66,3 +66,9 @@ def test_http_sender_turns_a_broken_reply_into_a_network_error(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", broken)
     send = http_sender("https://gateway.invalid/one/chat/completions", "secret")
     assert send(BODY).status == NETWORK_ERROR
+
+
+def test_unexpected_number_formats_in_headers_do_not_stop_the_run():
+    headers = {"x-ratelimit-remaining-tokens": "12.0", "retry-after-ms": "1500.5"}
+    result = run(FakeSend([429, 200], headers=headers), retry=True)
+    assert (result.status, result.remaining_tokens) == (200, 12)

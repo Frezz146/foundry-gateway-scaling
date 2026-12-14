@@ -30,10 +30,12 @@ def _backend_lines(backends: list[dict]) -> list[str]:
     return lines
 
 
-def render_markdown(repetitions: dict[int, dict[str, list]], backends: list[dict]) -> str:
+def render_markdown(
+    repetitions: dict[int, dict[str, list]], backends: list[dict], duration_s: float = 600
+) -> str:
     lines = ["# Results", ""]
     for number, runs in sorted(repetitions.items()):
-        summaries = {name: summarize(runs[name]) for name in RUN_ORDER if name in runs}
+        summaries = {name: summarize(runs[name], duration_s=duration_s) for name in RUN_ORDER if name in runs}
         lines += [
             f"## Repetition {number}",
             "",
