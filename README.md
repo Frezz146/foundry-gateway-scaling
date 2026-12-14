@@ -30,6 +30,9 @@ scripts/run_all.sh
 scripts/teardown.sh contoso-sc-rg-gwscale-dev
 ```
 
+The repository already holds the results of one measurement. Move `results/` away before you measure again.
+An interrupted run can simply be started again.
+
 The subscription name and resource names at the top of the scripts are specific to the author's lab.
 Change them before running it elsewhere.
 
